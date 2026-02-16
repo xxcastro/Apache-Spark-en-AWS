@@ -1,0 +1,56 @@
+Sirve para entrar de forma segura en tu servidor de Amazon desde tu propia casa:
+ssh -i "labsuser.pem" ubuntu@ec2-54-160-234-149.compute-1.amazonaws.com
+
+Sirve para iniciar la sesión ubuntu
+su - ubuntu 
+
+Es el descargador, pero desde la terminal, para bajar el instalador de Spark.
+wget https://archive.apache.org/dist/spark/spark-3.5.0/spark-3.5.0-bin-hadoop3.tgz
+
+Sirve para verificar que versión esta instalada de spark
+spark-submit --versión
+
+Sirve para que el ordenador sepa exactamente donde guarde Java y Spark cuando los necesite.
+export JAVA_HOME=/usr/lib/jvm/java-11-openjdk-amd64
+export SPARK_HOME=/opt/spark
+export PATH=$PATH:$SPARK_HOME/bin:$SPARK_HOME/sbin
+export PYSPARK_PYTHON=/usr/bin/python3
+
+
+
+Sirve para crear un bucket S3
+aws s3 mb s3://comercio360-alexandergavilanezcastro-2026
+
+Ejecuta un script que crea clientes y pedidos
+python3 generar_y_subir_s3_comercio360.py \
+  --bucket comercio360-alexandergavilanezcastro-2026\
+  --prefix comercio360/alexandergavilanezcastro/raw \
+  --customers 500 \
+  --products 150 \
+  --stores 10 \
+  --orders 4000 \
+  --max-items 6
+
+Sirve para listar los archivos que hay guardados
+aws s3 ls s3://comercio360-alexandergavilanezcastro-2026/comercio360/alexandergavilanezcastro/raw/
+
+Activa el nodo principal que se encargará de repartir el trabajo.
+start-master.sh
+
+Activa los nodos que hacen el trabajo duro y los conecta con su Jefe para que reciban órdenes.
+start-worker.sh spark://spark-master:7077
+
+Abre un editor de texto para que pueda escribir o retocar mi código de Python.
+nano nombre_script.py
+
+Coge tu código de consulta.py , le da las llaves de acceso a Amazon y le especifica las herramientas que necesita.
+spark-submit \
+  --master spark://spark-master:7077 \
+  --packages org.apache.hadoop:hadoop-aws:3.3.4,com.amazonaws:aws-java-sdk-bundle:1.12.262 \
+  --conf spark.hadoop.fs.s3a.access.key= \
+  --conf spark.hadoop.fs.s3a.secret.key= \
+  --conf spark.hadoop.fs.s3a.session.token= \
+  --conf spark.hadoop.fs.s3a.aws.credentials.provider=org.apache.hadoop.fs.s3a.TemporaryAWSCredentialsProvider \
+  consulta.py
+
+
